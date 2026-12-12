@@ -1,7 +1,7 @@
 # Experimental Forge Rust compiler
 
 [0xtlt/forge](https://github.com/0xtlt/forge) is a Rust code-generation backend.
-It is separate from this repository's Forge CI initiative
+It is separate from this repository's CI maintenance initiative (formerly called Forge)
 ([#159](https://github.com/RemakeLive/TikTools-app/issues/159),
 [#161](https://github.com/RemakeLive/TikTools-app/issues/161)).
 

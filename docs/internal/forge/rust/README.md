@@ -1,6 +1,6 @@
-# Forge Rust test inventory
+# Rust test inventory
 
-This inventory covers the workspace at `f09890f92ebd170797477bb4791c0b063377213b` and two successful Linux Rust CI jobs on December 12 UTC (December 11 in Lima). It records the behavior named by each Rust test, and links measured nextest cases to their source file and line. The focused review below follows [Forge #159](https://github.com/RemakeLive/TikTools-app/issues/159) and [Rust audit #161](https://github.com/RemakeLive/TikTools-app/issues/161).
+This inventory covers the workspace at `f09890f92ebd170797477bb4791c0b063377213b` and two successful Linux Rust CI jobs on December 12 UTC (December 11 in Lima). It records the behavior named by each Rust test, and links measured nextest cases to their source file and line. The focused review below follows [CI maintenance #159](https://github.com/RemakeLive/TikTools-app/issues/159) and [Rust audit #161](https://github.com/RemakeLive/TikTools-app/issues/161).
 
 | Inventory | Contents |
 | --- | --- |
