@@ -334,13 +334,14 @@ describe('real Git publication against temporary local repositories', () => {
 
 test('site publication is manual, branch-bound and coordinated with the release writer', async () => {
   const workflow = await readFile(new URL('../../../.github/workflows/site.yml', import.meta.url), 'utf8');
-  expect(workflow).toContain("github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/remake'");
-  expect(workflow).not.toContain('false &&');
-  expect(workflow).toContain("vars.RELEASE_REPO || 'RemakeLive/TikTools-app'");
-  expect(workflow).toContain('bun ci');
-  expect(workflow).toContain('bun scripts/task.ts docs test');
-  expect(workflow).toContain('bun scripts/task.ts site build');
-  expect(workflow).not.toContain('cargo ');
+  const site = workflow.split('\n  forge-compiler:')[0] ?? '';
+  expect(site).toContain("github.event_name == 'workflow_dispatch' && inputs.mode != 'forge' && inputs.publish && github.ref == 'refs/heads/remake'");
+  expect(site).not.toContain('false &&');
+  expect(site).toContain("vars.RELEASE_REPO || 'RemakeLive/TikTools-app'");
+  expect(site).toContain('bun ci');
+  expect(site).toContain('bun scripts/task.ts docs test');
+  expect(site).toContain('bun scripts/task.ts site build');
+  expect(site).not.toMatch(/\bcargo(?:-with-linker\.mjs)?\s/u);
   const release = await readFile(new URL('../../../.github/workflows/release.yml', import.meta.url), 'utf8');
   const feedStep = release.split('      - name: Publish update feed')[1]?.split('      - name: Wait for the live update feed')[0] ?? '';
   expect(feedStep).toContain('bun scripts/publish-site.ts --feed-candidate update-candidate');
