@@ -5,6 +5,7 @@ release/
 .plugin-staging
 .dev-plugins
 target/
+/.tiktools-forge/
 target-utilitycss/
 .cache/utilitycss/
 .DS_Store

@@ -1,8 +1,19 @@
 name: Documentation and demo
+run-name: ${{ inputs.mode == 'forge' && 'Forge compiler (manual)' || '' }}
 
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: 'Check the site, or run the separate Rust Forge experiment'
+        type: choice
+        options: [site, forge]
+        default: site
+      forge_case:
+        description: 'Forge case when mode is forge (ignored for site mode)'
+        type: choice
+        options: [aggregation, cli]
+        default: aggregation
       publish:
         description: 'Publish the verified site to the authorized RELEASE_REPO target'
         type: boolean
@@ -23,6 +34,7 @@ env:
 jobs:
   build:
     name: Check and assemble static site
+    if: inputs.mode != 'forge'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     concurrency:
@@ -96,7 +108,7 @@ jobs:
     timeout-minutes: 20
     # Both site and release-feed writers use current-tree CAS/reapply. Site
     # publication is explicit, manual and restricted to the remake branch.
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/remake' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'forge' && inputs.publish && github.ref == 'refs/heads/remake' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -206,3 +218,52 @@ jobs:
           done
           echo "::error::Pages did not serve the exact verified artifact for $GITHUB_SHA within ten minutes. No files or feeds were rolled back."
           exit 1
+
+  forge-compiler:
+    name: Forge target codegen (manual only)
+    if: inputs.mode == 'forge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: forge-compiler-${{ github.repository }}-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - name: Refuse publication in Forge mode
+        if: inputs.publish
+        run: |
+          echo '::error::Forge mode cannot be combined with site publication.'
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Provision pinned Rust and Forge without running a third-party installer
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.100.1 --profile minimal
+          artifact=forge-v0.2.0-x86_64-unknown-linux-gnu.tar.gz
+          directory=$(mktemp -d "$RUNNER_TEMP/tiktools-forge.XXXXXXXX")
+          curl --fail --silent --show-error --location --max-time 120 \
+            "https://github.com/0xtlt/forge/releases/download/v0.2.0/$artifact" -o "$directory/$artifact"
+          cd "$directory"
+          echo "d7393143ce863f1f8987c6c6735146918d42846a2f5b22df7fa3643b02dabcd1  $artifact" | sha256sum --check
+          tar -xzf "$artifact" ./bin/forge ./backend/librustc_codegen_forge.so
+          echo "TIKTOOLS_FORGE_DIST=$directory" >> "$GITHUB_ENV"
+      - name: Run the selected Rust check without target LLVM fallback
+        env:
+          FORGE_CASE: ${{ inputs.forge_case }}
+        run: |
+          set -euo pipefail
+          case "$FORGE_CASE" in
+            aggregation)
+              time node scripts/cargo-with-linker.mjs --forge test --locked -p tiktools-aggregation
+              ;;
+            cli)
+              time node scripts/cargo-with-linker.mjs --forge run --locked -p tiktools-cli --bin tiktools -- --version
+              ;;
+            *)
+              echo '::error::Unrecognized Forge case.'
+              exit 1
+              ;;
+          esac
+          printf 'Forge v0.2.0, Rust 1.100.1, Linux x86-64: %s passed. This does not replace normal CI.\n' \
+            "$FORGE_CASE" >> "$GITHUB_STEP_SUMMARY"
