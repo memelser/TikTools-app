@@ -20,7 +20,7 @@ const USAGE =
   '`test web [filter] [--watch|--changed]`, `test bun <area> [filter]`,\n' +
   '`test plugin <name> [filter]`, `test e2e [filter]`, `test --changed`.\n' +
   'Internal steps used by CI and guides: frontend-lint, frontend-typecheck:vize, frontend-test, frontend-build,\n' +
-  'rust-lint, rust <cargo args>, rust-test-sharded, widgets, utility-css, utility-css:check, plugins <args>, plugin-tour-testbed [--build] [--port=N], tasks, plugin:<id>:<command>, e2e [args], package, cli [args],\n' +
+  'rust-lint, rust <cargo args>, rust-forge <build|test|run|check|clippy|nextest>, rust-test-sharded, widgets, utility-css, utility-css:check, plugins <args>, plugin-tour-testbed [--build] [--port=N], tasks, plugin:<id>:<command>, e2e [args], package, cli [args],\n' +
   'version [check|bump <v>], release [cut <v>|watch [run-id]], contracts [args], serve [args], packaged, prepare-plugins, sync-web [target-web-directory].\n' +
   'Site tasks: docs dev|check|build|test|preview, demo dev|build, site dev|build|preview.';
 
@@ -292,6 +292,9 @@ try {
     case 'rust':
       if (!args.length) throw new Error(`\`bun scripts/task.ts rust\` needs cargo arguments.\n${USAGE}`);
       await cargo(...args);
+      break;
+    case 'rust-forge':
+      await cargo('--forge', ...args);
       break;
     case 'cli': {
       // Transparent passthrough to the debug control CLI (`bun run tiktools ...`).

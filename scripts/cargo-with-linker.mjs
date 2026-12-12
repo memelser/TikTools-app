@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import { join, resolve, win32 } from 'node:path';
+import { runForge } from './lib/forge-compiler.mjs';
 
 const WINDOWS_LINKER_ENVIRONMENTS = [
   'CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER',
@@ -293,16 +294,26 @@ function applyTestRunEnvironment(environment, cargoArguments) {
   }
 }
 
-function main() {
-  const cargoArguments = process.argv.slice(2);
+async function main() {
+  const rawArgs = process.argv.slice(2);
+  const useForge = rawArgs[0] === '--forge';
+  const cargoArguments = useForge ? rawArgs.slice(1) : rawArgs;
   if (cargoArguments.length === 0) {
-    console.error('Usage: node scripts/cargo-with-linker.mjs <cargo arguments...>');
+    console.error('Usage: node scripts/cargo-with-linker.mjs [--forge] <cargo arguments...>');
     process.exitCode = 2;
     return;
   }
 
   const buildEnvironment = { ...process.env };
   applyTestRunEnvironment(buildEnvironment, cargoArguments);
+  if (useForge) {
+    // Do not nest external kache or arbitrary Rust wrappers inside Forge's.
+    // Native linking and test environment stay consistent with regular Cargo.
+    const forgeEnvironment = { ...buildEnvironment, TIKTOOLS_KACHE: '0' };
+    const resolved = resolveCargoEnvironment({ environment: forgeEnvironment });
+    process.exitCode = await runForge(cargoArguments, resolved.environment, fileURLToPath(new URL('..', import.meta.url)));
+    return;
+  }
   const msvc = resolveMsvcEnvironment({ environment: buildEnvironment });
   if (msvc.status === 'loaded') {
     mergeEnvironment(buildEnvironment, msvc.environment);
@@ -374,5 +385,8 @@ function main() {
 
 const invokedPath = process.argv[1] ? resolve(process.argv[1]) : '';
 if (invokedPath === fileURLToPath(import.meta.url)) {
-  main();
+  await main().catch((error) => {
+    console.error(`[cargo-with-linker] ${error.message}`);
+    process.exitCode = 1;
+  });
 }

@@ -12,6 +12,7 @@
  */
 import { resolve } from 'node:path';
 import { parseGitHubRepository } from './lib/git-tools.ts';
+import { latestSiteRun } from './lib/release-site-run.mjs';
 
 const repositoryRoot = resolve(import.meta.dir, '..');
 
@@ -157,7 +158,12 @@ for (;;) {
   await Bun.sleep(20_000);
 }
 
-const siteRun = await gh(['run', 'list', '-R', actionsRepo, '--workflow', 'site.yml', '--limit', '1', '--json', 'databaseId', '--jq', '.[0].databaseId']);
+// The same manual workflow has an independent Forge diagnostics lane.
+const siteRuns = JSON.parse(await gh([
+  'run', 'list', '-R', actionsRepo, '--workflow', 'site.yml', '--limit', '10',
+  '--json', 'databaseId,displayTitle',
+])) as Array<{ databaseId: number; displayTitle: string }>;
+const siteRun = latestSiteRun(siteRuns) ?? fail('no recent documentation deployment found');
 await watchRun(siteRun, actionsRepo, 'documentation deploy', 20);
 
 console.log(`\nrelease ${meta.headBranch} fully published: assets live, feed serving, docs deployed (${sinceStart()} total)`);

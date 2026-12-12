@@ -23,7 +23,7 @@ which also exposes the `package.json` scripts `start`, `dev`, `build`, `lint`, `
 | `start-packaged.ts` | Bun | Builds `dist/web` and launches the desktop host through the packaged-asset path |
 | `sync-web-assets.ts` | Bun | Replaces the `web/` directory a packaged host reads with a fresh copy of `dist/web` |
 | `serve-widgets.ts` | Bun | Static loopback server for the built OBS widgets (Playwright and manual checks) |
-| `cargo-with-linker.mjs` | Node/Bun | Cargo wrapper that selects the linker and cache (mold, kache) per platform |
+| `cargo-with-linker.mjs` | Node/Bun | Cargo wrapper for platform linkers/caches and explicit `--forge` experiments |
 | `rust-test-sharded.ts` | Bun | Builds once and runs Rust tests in parallel processes (nextest when available) |
 | `lint-custom.ts` | Bun | Project lint rules oxlint cannot express (`<details>` ban, test token and readability rules) |
 | `test-literals.ts` | Bun | Read-only report of identifier literals that unit tests repeat |
@@ -68,6 +68,7 @@ Helpers imported by the scripts above (never run directly).
 | `dev-launch.ts` | Dev host constants, free-port allocation and readiness waits |
 | `dev-orchestrator.ts` | Shared development startup ownership, plugin staging and child-process cleanup |
 | `external-plugins.ts` | Locates the optional `plugins-example-tiktools` checkout |
+| `forge-compiler.mjs` | [Strict Forge compiler experiment](../docs/internal/forge/compiler-backend.md) with separate output and a time budget |
 | `fs-artifacts.ts` | Artifact walking, hashing, checked writes and scoped temporary directories |
 | `git-tools.ts` | Shared Git revision, dirty-state and GitHub remote helpers |
 | `gateway-widgets.ts` | Event Gateway widget kinds, staging and bundle assertions |
