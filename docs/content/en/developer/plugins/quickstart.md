@@ -54,7 +54,7 @@ export default definePlugin({
 });
 ```
 
-Install the generated package's declared dependencies in that separate package, then run `tiktools-plugin build --release`. It compiles JavaScript ahead of time and packs an archive. There is no runtime TypeScript transpiler or Node process. The [TypeScript SDK](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/82a3c04aa61cc253754048f8033738118366a6e9/packages/plugin-sdk/src/plugin.ts) owns helper signatures; the manifest schema is editor assistance while the host parser remains authoritative.
+Install the generated package's declared dependencies in that separate package, then run `tiktools-plugin build --release`. It compiles JavaScript ahead of time and packs an archive. There is no runtime TypeScript transpiler or Node process. The [TypeScript SDK](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/2d2a686b656a032986db73c4756f62ae2a757e40/packages/plugin-sdk/src/plugin.ts) owns helper signatures; the manifest schema is editor assistance while the host parser remains authoritative.
 
 ## Expected result and status {#expected-result-and-status}
 

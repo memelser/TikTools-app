@@ -20,7 +20,7 @@ Expón configuración y efectos intencionales sin importar scripts de plugins a 
 
 ## Declarar una contribución mínima {#declare-a-narrow-contribution}
 
-Describe campos de acciones/ajustes mediante esquemas JSON e indicaciones de interfaz. Las páginas declarativas sencillas renderizan componentes confiables del host. `events.publish` permite intenciones de evento; audio exige capacidad `audio.play` y permiso `audio.output`. Consulta el [esquema canónico](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/82a3c04aa61cc253754048f8033738118366a6e9/packages/plugin-sdk/plugin.schema.json) y el analizador Rust, evitando copiar una lista exhaustiva de permisos.
+Describe campos de acciones/ajustes mediante esquemas JSON e indicaciones de interfaz. Las páginas declarativas sencillas renderizan componentes confiables del host. `events.publish` permite intenciones de evento; audio exige capacidad `audio.play` y permiso `audio.output`. Consulta el [esquema canónico](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/2d2a686b656a032986db73c4756f62ae2a757e40/packages/plugin-sdk/plugin.schema.json) y el analizador Rust, evitando copiar una lista exhaustiva de permisos.
 
 Las páginas declarativas pueden incluir `recipes.css`; el instalador compila esas reglas con el mismo pipeline de utilidades y limita cada selector al subárbol de la página. Los nodos son datos y no tienen atributo `class`: asigne una `key` estable al nodo y apunte al identificador renderizado `[data-plugin-node="key"]`, componiendo utilidades con `@apply`. Como esta hoja entra en el documento privilegiado del host, las cargas externas y el CSS global del documento como `@keyframes`, `@font-face`, `@property` y `@layer` se rechazan en lugar de ejecutarse.
 
@@ -49,7 +49,7 @@ Renderizado declarativo, marcos y ventanas nativas tienen contratos y pruebas im
 
 ## Recuperación y verificación {#recover-and-verify}
 
-Ante un marco vacío, revisa rutas, CSP y CORS de origen opaco antes de relajar políticas. Ante intermediario ausente, revisa el contexto anfitrión. Ejecuta `bun scripts/task.ts test bun plugin-ui` y las pruebas frontend correspondientes. El [paquete del intermediario](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/82a3c04aa61cc253754048f8033738118366a6e9/packages/plugin-ui/src/broker.ts) define versiones, sobres y liberación.
+Ante un marco vacío, revisa rutas, CSP y CORS de origen opaco antes de relajar políticas. Ante intermediario ausente, revisa el contexto anfitrión. Ejecuta `bun scripts/task.ts test bun plugin-ui` y las pruebas frontend correspondientes. El [paquete del intermediario](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/2d2a686b656a032986db73c4756f62ae2a757e40/packages/plugin-ui/src/broker.ts) define versiones, sobres y liberación.
 
 ## Detalles de operación {#operational-details}
 
